@@ -7,7 +7,7 @@ import jakarta.persistence.*;
 import org.springframework.hateoas.RepresentationModel;
 
 @Entity
-@Table(name = "trace")
+@Table(name = "traces")
 public class Trace extends RepresentationModel<Trace> implements Serializable{
 	private static final long serialVersionUID = 1L;
 	

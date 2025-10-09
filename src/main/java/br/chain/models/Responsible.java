@@ -14,7 +14,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name = "responsible")
+@Table(name = "responsibles")
 public class Responsible extends RepresentationModel<Responsible> implements Serializable{
 	private static final long serialVersionUID = 1L;
 	

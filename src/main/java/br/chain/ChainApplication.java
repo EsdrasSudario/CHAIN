@@ -1,7 +1,8 @@
 package br.chain;
 
 import java.util.ArrayList;
-import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -17,14 +18,14 @@ public class ChainApplication {
 	public static void main(String[] args) {
 		SpringApplication.run(ChainApplication.class, args);
 	}
-
+	
 	@Bean
-	public Blockchain blockochain() {
+	public Blockchain initBlockochain() {
 		Block genesisBlock = createGenesisBlock();
-		Blockchain intBlockchain = new Blockchain();
-		intBlockchain.setChain(new ArrayList<>());
-		intBlockchain.getChain().add(genesisBlock);
-		return intBlockchain;
+		Blockchain blockchain = new Blockchain();
+		blockchain.setChain(new ArrayList<>());
+		blockchain.getChain().add(genesisBlock);
+		return blockchain;
 	}
 
 	private static Block createGenesisBlock() {
@@ -37,11 +38,9 @@ public class ChainApplication {
 		return genesisBlock;
 	}
 
-	private static List<Transaction> createGenesisTransaction() {
-		List<Transaction> genesisTransaction = new ArrayList<>();
+	private static Set<Transaction> createGenesisTransaction() {
+		Set<Transaction> genesisTransaction = new HashSet<>(); //ArrayList<>()
 		genesisTransaction.add( new Transaction("0x12345678910abcdef", "0x10987654321zxcvb", 1.23));
-		System.out.println("Feito");
 		return genesisTransaction;
 	}
-
 }

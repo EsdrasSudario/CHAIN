@@ -10,15 +10,15 @@ import br.chain.models.Transaction;
 
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.Set;
+import java.util.HashSet;
 
 @Service
 public class BlockchainService {
 
 	@Autowired
-	Blockchain blockchain;
-    private List<Transaction> pendingTransaction = new ArrayList<>();
+	Blockchain initBlockchain;
+    private Set<Transaction> pendingTransaction = new HashSet<>();
     private final int blockSizeLimit = 1;
 
     public ResponseEntity<String> addTransaction(Transaction transaction) {
@@ -26,18 +26,18 @@ public class BlockchainService {
         if (pendingTransaction.size() >= blockSizeLimit) {
             createBlock();
         }
-        return ResponseEntity.ok("Bloco criado.");
+        return ResponseEntity.ok("Transação criada.");
     }
 
     private void createBlock() {
-    	Block previusBlock = blockchain.getChain().get(blockchain.getChain().size() - 1);
+    	Block previusBlock = initBlockchain.getChain().get(initBlockchain.getChain().size() - 1);
         Block newBlock = new Block();
         newBlock.setIndex(previusBlock.getIndex() + 1);
         newBlock.setPreviousHash(previusBlock.getHash());
         newBlock.setTransactions(pendingTransaction);
         newBlock.setTimestamp(System.currentTimeMillis());
         newBlock.setHash(calculateHash(newBlock));
-        blockchain.getChain().add(newBlock);
+        initBlockchain.getChain().add(newBlock);
         pendingTransaction.clear();
     }
 

@@ -1,13 +1,34 @@
 package br.chain.models;
 
-import java.util.List;
-import org.springframework.stereotype.Component;
+import java.io.Serializable;
+import java.util.Set;
+import java.util.UUID;
 
-@Component
-public class Block {
+import org.springframework.hateoas.RepresentationModel;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
+
+//@Component
+@Entity
+@Table(name = "blocks")
+public class Block extends RepresentationModel<Responsible> implements Serializable{
+	private static final long serialVersionUID = 1L;
+
+	@Id
+	@GeneratedValue(strategy=GenerationType.AUTO)
+	private UUID id;
 	private int index;
-    private List<Transaction> transactions;
+	@OneToMany(fetch = FetchType.LAZY)
+	@JoinTable(name = "block_transactions", joinColumns = @JoinColumn(name = "block_id"), inverseJoinColumns = @JoinColumn(name = "transactions_id"))
+	private Set<Transaction> transactions;
     private String previousHash;
     private String hash;
     private long timestamp;
@@ -16,7 +37,7 @@ public class Block {
 		super();
 	}
 
-	public Block(int index, List<Transaction> transactions, String previousHash, String hash, long timestamp) {
+	public Block(int index, Set<Transaction> transactions, String previousHash, String hash, long timestamp) {
 		super();
 		this.index = index;
 		this.transactions = transactions;
@@ -31,10 +52,10 @@ public class Block {
 	public void setIndex(int index) {
 		this.index = index;
 	}
-	public List<Transaction> getTransactions() {
+	public Set<Transaction> getTransactions() {
 		return transactions;
 	}
-	public void setTransactions(List<Transaction> transactions) {
+	public void setTransactions(Set<Transaction> transactions) {
 		this.transactions = transactions;
 	}
 	public String getPreviousHash() {

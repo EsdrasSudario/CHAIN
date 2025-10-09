@@ -1,4 +1,4 @@
-/*package br.chain.controllers;
+package br.chain.controllers;
 
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
 import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
@@ -7,19 +7,19 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
-import java.util.UUID;
-import java.util.stream.Collectors;
+//import java.util.UUID;
+//import java.util.stream.Collectors;
 
 import jakarta.validation.Valid;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.crypto.password.PasswordEncoder;
+//import org.springframework.security.authentication.AuthenticationManager;
+//import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+//import org.springframework.security.core.Authentication;
+//import org.springframework.security.core.context.SecurityContextHolder;
+//import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -28,19 +28,19 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import br.chain.models.ClienteModel;
+//import br.chain.models.Responsible;
 import br.chain.models.ERole;
 import br.chain.models.Role;
 import br.chain.models.User;
-import br.chain.payload.request.LoginRequest;
+//import br.chain.payload.request.LoginRequest;
 import br.chain.payload.request.RoleRequest;
 import br.chain.payload.request.SignupRequest;
-import br.chain.payload.response.JwtResponse;
+//import br.chain.payload.response.JwtResponse;
 import br.chain.payload.response.MessageResponse;
 import br.chain.repository.RoleRepository;
 import br.chain.repository.UserRepository;
-import br.chain.security.jwt.JwtUtils;
-import br.chain.security.services.UserDetailsImpl;
+//import br.chain.security.jwt.JwtUtils;
+//import br.chain.security.services.UserDetailsImpl;
 
 @CrossOrigin(origins = "*", maxAge = 3600)
 @RestController
@@ -79,10 +79,10 @@ public class AuthController {
 		if (cliente0.isEmpty()) {
 			return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Usuário não encontrado");
 		}
-		cliente0.get().add(linkTo(methodOn(ResponsibleController.class).getAllClientes()).withSelfRel());
+		cliente0.get().add(linkTo(methodOn(ResponsibleController.class).getAllResponsibles()).withSelfRel());
 		return ResponseEntity.status(HttpStatus.OK).body(cliente0.get());
 	}
-
+/*
 	@PostMapping("/login")
 	public ResponseEntity<?> authenticateUser(@Valid @RequestBody LoginRequest loginRequest) {
 
@@ -99,20 +99,20 @@ public class AuthController {
 		return ResponseEntity.ok(
 				new JwtResponse(jwt, userDetails.getId(), userDetails.getUsername(), userDetails.getEmail(), roles));
 	}
-
+*/
 	@PostMapping("/register-user")
 	public ResponseEntity<?> registerUser(@Valid @RequestBody SignupRequest signUpRequest) {
 		if (userRepository.existsByUsername(signUpRequest.getUsername())) {
-			return ResponseEntity.badRequest().body(new MessageResponse("Error: Username is already taken!"));
+			return ResponseEntity.badRequest().body(new MessageResponse("Error: O nome do usuário já existe !"));
 		}
 
 		if (userRepository.existsByEmail(signUpRequest.getEmail())) {
-			return ResponseEntity.badRequest().body(new MessageResponse("Error: Email is already in use!"));
+			return ResponseEntity.badRequest().body(new MessageResponse("Error: Email já está em uso !"));
 		}
 
 		// Create new user's account
 		User user = new User(signUpRequest.getUsername(), signUpRequest.getEmail(),
-				encoder.encode(signUpRequest.getPassword()));
+				/*encoder.encode(*/signUpRequest.getPassword())/*)*/;
 
 		Set<String> strRoles = signUpRequest.getRole();
 		Set<Role> roles = new HashSet<>();
@@ -162,4 +162,3 @@ public class AuthController {
 		return ResponseEntity.ok(new MessageResponse("Roler registrado !"));
 	}
 }
-*/

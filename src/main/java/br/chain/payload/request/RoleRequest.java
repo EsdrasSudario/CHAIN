@@ -2,10 +2,10 @@ package br.chain.payload.request;
 
 import java.util.Set;
 
-import jakarta.validation.constraints.NotBlank;
+//import jakarta.validation.constraints.NotBlank;
 
 public class RoleRequest {
-	@NotBlank
+	//@NotBlank
 	private Set<String> role;
 
 	public Set<String> getRole() {

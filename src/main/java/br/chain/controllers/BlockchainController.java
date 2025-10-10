@@ -19,4 +19,9 @@ public class BlockchainController {
     	return blockchainService.addTransaction(transaction);
     }
 
+    @PostMapping("*/")
+    public ResponseEntity<String> initBlockochain() {
+    	return blockchainService.initBlockochain();
+    }
+
 }

@@ -16,7 +16,7 @@ import jakarta.validation.constraints.Size;
           @UniqueConstraint(columnNames = "username"),
           @UniqueConstraint(columnNames = "email") 
         })
-public class User extends RepresentationModel<Responsible>{
+public class User extends RepresentationModel<User>{
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;

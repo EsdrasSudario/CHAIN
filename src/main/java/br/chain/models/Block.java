@@ -16,10 +16,9 @@ import jakarta.persistence.JoinTable;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
-//@Component
 @Entity
 @Table(name = "blocks")
-public class Block extends RepresentationModel<Responsible> implements Serializable{
+public class Block extends RepresentationModel<Block> implements Serializable{
 	private static final long serialVersionUID = 1L;
 
 	@Id

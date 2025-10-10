@@ -1,26 +1,36 @@
 package br.chain.services;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Bean;
 import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
 
 import br.chain.models.Block;
 import br.chain.models.Blockchain;
 import br.chain.models.Transaction;
+import br.chain.repository.BlockchainRepository;
 
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Set;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 
+@Component
 @Service
 public class BlockchainService {
 
 	@Autowired
 	Blockchain initBlockchain;
+	
+	@Autowired
+	BlockchainRepository blockchainRepository;
+	
     private Set<Transaction> pendingTransaction = new HashSet<>();
     private final int blockSizeLimit = 1;
-
+        
     public ResponseEntity<String> addTransaction(Transaction transaction) {
         pendingTransaction.add(transaction);
         if (pendingTransaction.size() >= blockSizeLimit) {
@@ -30,7 +40,9 @@ public class BlockchainService {
     }
 
     private void createBlock() {
-    	Block previusBlock = initBlockchain.getChain().get(initBlockchain.getChain().size() - 1);
+    	//Converter Set para list > initBlockchain
+    	List<Block> lista = new ArrayList<>(initBlockchain.getChain());
+    	Block previusBlock = lista.get(initBlockchain.getChain().size() - 1);
         Block newBlock = new Block();
         newBlock.setIndex(previusBlock.getIndex() + 1);
         newBlock.setPreviousHash(previusBlock.getHash());
@@ -60,4 +72,30 @@ public class BlockchainService {
             return null;
         }
     }
+    
+    //@Bean
+	public ResponseEntity<String> initBlockochain() {
+ 		Block genesisBlock = createGenesisBlock();
+		Blockchain blockchain = new Blockchain();
+		blockchain.setChain(new HashSet<>());
+		blockchain.getChain().add(genesisBlock);
+		blockchainRepository.save(blockchain);
+		return ResponseEntity.ok(blockchain.toString());
+   }
+   
+	private static Block createGenesisBlock() {
+		Block genesisBlock = new Block();
+		genesisBlock.setIndex(0);
+		genesisBlock.setTransactions(createGenesisTransaction());
+		genesisBlock.setPreviousHash("0");
+		genesisBlock.setHash("0");
+		genesisBlock.setTimestamp(System.currentTimeMillis());
+		return genesisBlock;
+	}
+
+	private static Set<Transaction> createGenesisTransaction() {
+		Set<Transaction> genesisTransaction = new HashSet<>(); //ArrayList<>()
+		genesisTransaction.add( new Transaction("0x12345678910abcdef", "0x10987654321zxcvb", 1.23));
+		return genesisTransaction;
+	}
 }

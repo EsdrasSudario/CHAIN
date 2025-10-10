@@ -13,7 +13,7 @@ import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "transactions")
-public class Transaction extends RepresentationModel<Responsible> implements Serializable{
+public class Transaction extends RepresentationModel<Transaction> implements Serializable{
 	private static final long serialVersionUID = 1L;	
 
 	@Id

@@ -14,14 +14,14 @@ public class BlockchainController {
 	@Autowired
 	BlockchainService blockchainService;
 
-    @PostMapping("/transaction")
-    public ResponseEntity<String> addTransaction(@RequestBody Transaction transaction) {
-    	return blockchainService.addTransaction(transaction);
-    }
-
-    @PostMapping("/register")
+    @PostMapping("/init")
     public ResponseEntity<String> initBlockochain() {
     	return blockchainService.initBlockochain();
+    }
+
+	@PostMapping("/transaction")
+    public ResponseEntity<String> addTransaction(@RequestBody Transaction transaction) {
+    	return blockchainService.addTransaction(transaction);
     }
 
 }

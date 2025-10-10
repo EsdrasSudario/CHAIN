@@ -9,5 +9,6 @@ import br.chain.models.Blockchain;
 
 @Repository
 public interface BlockchainRepository extends JpaRepository<Blockchain, UUID>{
+	boolean existsById(UUID id);
 
 }

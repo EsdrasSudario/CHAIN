@@ -2,9 +2,6 @@ package br.chain.models;
 
 import java.io.Serializable;
 import java.util.UUID;
-
-import org.springframework.hateoas.RepresentationModel;
-
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -13,7 +10,7 @@ import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "transactions")
-public class Transaction extends RepresentationModel<Transaction> implements Serializable{
+public class Transaction implements Serializable{
 	private static final long serialVersionUID = 1L;	
 
 	@Id

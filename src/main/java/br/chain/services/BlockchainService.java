@@ -4,14 +4,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
-
 import br.chain.models.Block;
 import br.chain.models.Blockchain;
 import br.chain.models.Transaction;
 import br.chain.repository.BlockRepository;
 import br.chain.repository.BlockchainRepository;
 import br.chain.repository.TransactionRepository;
-
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Set;
@@ -24,9 +22,6 @@ import java.util.List;
 public class BlockchainService {
 
 	@Autowired
-	Blockchain initBlockchain;
-	
-	@Autowired
 	BlockRepository blockRepository;
 	
 	@Autowired
@@ -36,28 +31,17 @@ public class BlockchainService {
 	TransactionRepository transactionRepository;
 	
     private Set<Transaction> pendingTransaction = new HashSet<>();
-    private final int blockSizeLimit = 1;
         
     public ResponseEntity<String> addTransaction(Transaction transaction) {
         pendingTransaction.add(transaction);
-        if (pendingTransaction.size() >= blockSizeLimit) {
             createBlock();
-        }
         return ResponseEntity.ok("Transação criada.");
     }
 
     private void createBlock() {
-    	//Converter Set para list > initBlockchain
-    	/*
-    	System.out.println("linha 51");
-    	List<Block> lista = new ArrayList<>(initBlockchain.getChain());
-    	System.out.println("linha 52");
-    	Block previusBlock = lista.get(initBlockchain.getChain().size() - 1);
-    	*/
-    	List<Block> lista = new ArrayList<>(initBlockchain.getChain());
-    	Block previusBlock = lista.get(initBlockchain.getChain().size() - 1);
-
-    	System.out.println("linha 54");
+    	Blockchain blockchain = blockchainRepository.findAll().getFirst();
+    	List<Block> list = new ArrayList<>(blockchain.getChain());
+    	Block previusBlock = list.get(blockchain.getChain().size() - 1);
     	Block newBlock = new Block();
     	System.out.println("linha 56");
         newBlock.setIndex(previusBlock.getIndex() + 1);
@@ -70,7 +54,7 @@ public class BlockchainService {
     	System.out.println("linha 64");
         newBlock.setHash(calculateHash(newBlock));
     	System.out.println("linha 66");
-        initBlockchain.getChain().add(newBlock);
+        blockchain.getChain().add(newBlock);
     	System.out.println("linha 68");
         pendingTransaction.clear();
     	System.out.println("linha 70");

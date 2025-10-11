@@ -46,8 +46,8 @@ import br.chain.repository.UserRepository;
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
-	//@Autowired
-	//AuthenticationManager authenticationManager;
+	// @Autowired
+	// AuthenticationManager authenticationManager;
 
 	@Autowired
 	UserRepository userRepository;
@@ -55,11 +55,11 @@ public class AuthController {
 	@Autowired
 	RoleRepository roleRepository;
 
-	//@Autowired
-	//PasswordEncoder encoder;
+	// @Autowired
+	// PasswordEncoder encoder;
 
-	//@Autowired
-	//JwtUtils jwtUtils;
+	// @Autowired
+	// JwtUtils jwtUtils;
 
 	@GetMapping("/usuarios")
 	public ResponseEntity<List<User>> getAllUsers() {
@@ -82,24 +82,26 @@ public class AuthController {
 		cliente0.get().add(linkTo(methodOn(ResponsibleController.class).getAllResponsibles()).withSelfRel());
 		return ResponseEntity.status(HttpStatus.OK).body(cliente0.get());
 	}
-/*
-	@PostMapping("/login")
-	public ResponseEntity<?> authenticateUser(@Valid @RequestBody LoginRequest loginRequest) {
 
-		Authentication authentication = authenticationManager.authenticate(
-				new UsernamePasswordAuthenticationToken(loginRequest.getUsername(), loginRequest.getPassword()));
-
-		SecurityContextHolder.getContext().setAuthentication(authentication);
-		String jwt = jwtUtils.generateJwtToken(authentication);
-
-		UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
-		List<String> roles = userDetails.getAuthorities().stream().map(item -> item.getAuthority())
-				.collect(Collectors.toList());
-
-		return ResponseEntity.ok(
-				new JwtResponse(jwt, userDetails.getId(), userDetails.getUsername(), userDetails.getEmail(), roles));
-	}
-*/
+	/*
+	 * @PostMapping("/login") public ResponseEntity<?>
+	 * authenticateUser(@Valid @RequestBody LoginRequest loginRequest) {
+	 * 
+	 * Authentication authentication = authenticationManager.authenticate( new
+	 * UsernamePasswordAuthenticationToken(loginRequest.getUsername(),
+	 * loginRequest.getPassword()));
+	 * 
+	 * SecurityContextHolder.getContext().setAuthentication(authentication); String
+	 * jwt = jwtUtils.generateJwtToken(authentication);
+	 * 
+	 * UserDetailsImpl userDetails = (UserDetailsImpl)
+	 * authentication.getPrincipal(); List<String> roles =
+	 * userDetails.getAuthorities().stream().map(item -> item.getAuthority())
+	 * .collect(Collectors.toList());
+	 * 
+	 * return ResponseEntity.ok( new JwtResponse(jwt, userDetails.getId(),
+	 * userDetails.getUsername(), userDetails.getEmail(), roles)); }
+	 */
 	@PostMapping("/register-user")
 	public ResponseEntity<?> registerUser(@Valid @RequestBody SignupRequest signUpRequest) {
 		if (userRepository.existsByUsername(signUpRequest.getUsername())) {
@@ -112,14 +114,14 @@ public class AuthController {
 
 		// Create new user's account
 		User user = new User(signUpRequest.getUsername(), signUpRequest.getEmail(),
-				/*encoder.encode(*/signUpRequest.getPassword())/*)*/;
+				/* encoder.encode( */signUpRequest.getPassword())/* ) */;
 
 		Set<String> strRoles = signUpRequest.getRole();
 		Set<Role> roles = new HashSet<>();
 
 		if (strRoles == null) {
 			Role userRole = roleRepository.findByName(ERole.ROLE_USER)
-					.orElseThrow(() -> new RuntimeException("Error: Role is not found."));
+					.orElseThrow(() -> new RuntimeException("Erro: Role não encontrado."));
 			roles.add(userRole);
 		} else {
 			strRoles.forEach(role -> {
@@ -151,14 +153,19 @@ public class AuthController {
 	}
 
 	@PostMapping("/register-role")
-	public ResponseEntity<?> registerRoler(@Valid @RequestBody RoleRequest roleRequest) {
-
-		Set<String> strRole = roleRequest.getRole();
-		
-		if (strRole.isEmpty()) {
-			return ResponseEntity.badRequest()
-					.body(new MessageResponse("Erro: Não enviou role(s). Ex: admin, mod, user"));
+	public ResponseEntity<?> registerRoler() {
+		if (roleRepository.findAll().size() < 3) {
+			Role roleAdmin = new Role();
+			roleAdmin.setName(ERole.ROLE_ADMIN);
+			roleRepository.save(roleAdmin);
+			Role roleModerator = new Role();
+			roleModerator.setName(ERole.ROLE_MODERATOR);
+			roleRepository.save(roleModerator);
+			Role roleUser = new Role();
+			roleUser.setName(ERole.ROLE_USER);
+			roleRepository.save(roleUser);
+			return ResponseEntity.ok(new MessageResponse("Roles registrados."));
 		}
-		return ResponseEntity.ok(new MessageResponse("Roler registrado !"));
+		return ResponseEntity.badRequest().body(new MessageResponse("Roles não registrados !"));
 	}
 }

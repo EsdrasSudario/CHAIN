@@ -1,6 +1,6 @@
 PASSO A PASSO PARA INICIALIZAR O SISTEMA
 
-1. Crie o banco de dados com o nome chain.
+1. Crie o banco de dados com o nome chain em seu SGDB ( EX: pgAdmin ou DBeaver ).
 
 2. Execute o sistema, ele conectará ao banco de dados e criará as tabelas.
 

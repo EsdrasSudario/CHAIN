@@ -11,6 +11,7 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 //import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -35,7 +36,7 @@ public class ResponsibleController {
 	@Autowired
 	ResponsibleRepository responsibleRepository;
 	
-	//@PreAuthorize("hasRole('USER') or hasRole('MODERATOR') or hasRole('ADMIN')")
+	@PreAuthorize("hasRole('USER') or hasRole('MODERATOR') or hasRole('ADMIN')")
 	@PostMapping("/responsaveis")
 	public ResponseEntity<Responsible> saveResponsible(@RequestBody @Valid ResponsibleDto responsibleDto){
 		var responsible = new Responsible();
@@ -43,7 +44,7 @@ public class ResponsibleController {
 		return ResponseEntity.status(HttpStatus.CREATED).body(responsibleRepository.save(responsible));
 	}
 	
-	//@PreAuthorize("hasRole('USER') or hasRole('MODERATOR') or hasRole('ADMIN')")
+	@PreAuthorize("hasRole('USER') or hasRole('MODERATOR') or hasRole('ADMIN')")
 	@GetMapping("/responsaveis")
 	public ResponseEntity<List<Responsible>> getAllResponsibles(){
 		List<Responsible> responsiblesList = responsibleRepository.findAll();
@@ -56,7 +57,7 @@ public class ResponsibleController {
 		return ResponseEntity.status(HttpStatus.OK).body(responsiblesList);
 	}
 
-	//@PreAuthorize("hasRole('USER') or hasRole('MODERATOR') or hasRole('ADMIN')")
+	@PreAuthorize("hasRole('USER') or hasRole('MODERATOR') or hasRole('ADMIN')")
 	@GetMapping("/responsaveis/{id}")
 	public ResponseEntity<Object> getOneResponsible(@PathVariable(value="id") UUID id){
 		Optional<Responsible> responsible0 = responsibleRepository.findById(id);
@@ -67,7 +68,7 @@ public class ResponsibleController {
 		return ResponseEntity.status(HttpStatus.OK).body(responsible0.get());
 	}
 	
-	//@PreAuthorize("hasRole('USER') or hasRole('MODERATOR') or hasRole('ADMIN')")
+	@PreAuthorize("hasRole('USER') or hasRole('MODERATOR') or hasRole('ADMIN')")
 	@PutMapping("/responsaveis/{id}")
 	public ResponseEntity<Object> updateResponsible(@PathVariable(value="id") UUID id, @RequestBody @Valid ResponsibleDto ResponsibleDto){
 		Optional<Responsible> responsible0 = responsibleRepository.findById(id);
@@ -79,7 +80,7 @@ public class ResponsibleController {
 		return ResponseEntity.status(HttpStatus.OK).body(responsibleRepository.save(responsible));
 	}
 	
-	//@PreAuthorize("hasRole('ADMIN')")
+	@PreAuthorize("hasRole('ADMIN')")
 	@DeleteMapping("/responsaveis/{id}")
 	public ResponseEntity<Object> deleteResponsible(@PathVariable(value="id") UUID id){
 		Optional<Responsible> responsible0 = responsibleRepository.findById(id);
@@ -90,7 +91,7 @@ public class ResponsibleController {
 		return ResponseEntity.status(HttpStatus.OK).body("Responsável deletado com sucesso.");
 	}
 
-	//@PreAuthorize("hasRole('ADMIN')")
+	@PreAuthorize("hasRole('ADMIN')")
 	@DeleteMapping("/responsáveis")
 	public ResponseEntity<Object> deleteAllResponsibles(){
 		responsibleRepository.deleteAll();

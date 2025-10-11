@@ -15,6 +15,9 @@ import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.crypto.password.PasswordEncoder;
 //import org.springframework.security.authentication.AuthenticationManager;
 //import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 //import org.springframework.security.core.Authentication;
@@ -41,13 +44,14 @@ import br.chain.repository.RoleRepository;
 import br.chain.repository.UserRepository;
 //import br.chain.security.jwt.JwtUtils;
 //import br.chain.security.services.UserDetailsImpl;
+import br.chain.security.jwt.JwtUtils;
 
 @CrossOrigin(origins = "*", maxAge = 3600)
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
-	// @Autowired
-	// AuthenticationManager authenticationManager;
+	 @Autowired
+	 AuthenticationManager authenticationManager;
 
 	@Autowired
 	UserRepository userRepository;
@@ -55,12 +59,13 @@ public class AuthController {
 	@Autowired
 	RoleRepository roleRepository;
 
-	// @Autowired
-	// PasswordEncoder encoder;
+	 @Autowired
+	 PasswordEncoder encoder;
 
-	// @Autowired
-	// JwtUtils jwtUtils;
+	 @Autowired
+	 JwtUtils jwtUtils;
 
+	@PreAuthorize("hasRole('USER') or hasRole('MODERATOR') or hasRole('ADMIN')")
 	@GetMapping("/usuarios")
 	public ResponseEntity<List<User>> getAllUsers() {
 		List<User> usersList = userRepository.findAll();
@@ -73,6 +78,7 @@ public class AuthController {
 		return ResponseEntity.status(HttpStatus.OK).body(usersList);
 	}
 
+	@PreAuthorize("hasRole('USER') or hasRole('MODERATOR') or hasRole('ADMIN')")
 	@GetMapping("/usuarios/{id}")
 	public ResponseEntity<Object> getOneUser(@PathVariable Long id) {
 		Optional<User> cliente0 = userRepository.findById(id);
@@ -102,6 +108,7 @@ public class AuthController {
 	 * return ResponseEntity.ok( new JwtResponse(jwt, userDetails.getId(),
 	 * userDetails.getUsername(), userDetails.getEmail(), roles)); }
 	 */
+	@PreAuthorize("hasRole('ADMIN')")
 	@PostMapping("/register-user")
 	public ResponseEntity<?> registerUser(@Valid @RequestBody SignupRequest signUpRequest) {
 		if (userRepository.existsByUsername(signUpRequest.getUsername())) {
@@ -151,7 +158,8 @@ public class AuthController {
 
 		return ResponseEntity.ok(new MessageResponse("User registered successfully!"));
 	}
-
+	
+	@PreAuthorize("hasRole('ADMIN')")
 	@PostMapping("/register-role")
 	public ResponseEntity<?> registerRoler() {
 		if (roleRepository.findAll().size() < 3) {

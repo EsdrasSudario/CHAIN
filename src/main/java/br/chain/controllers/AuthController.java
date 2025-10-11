@@ -119,7 +119,7 @@ public class AuthController {
 
 		// Create new user's account
 		User user = new User(signUpRequest.getUsername(), signUpRequest.getEmail(),
-				/* encoder.encode( */signUpRequest.getPassword())/* ) */;
+				encoder.encode( signUpRequest.getPassword()) ) ;
 
 		Set<String> strRoles = signUpRequest.getRole();
 		Set<Role> roles = new HashSet<>();
@@ -170,7 +170,7 @@ public class AuthController {
 			Role roleUser = new Role();
 			roleUser.setName(ERole.ROLE_USER);
 			roleRepository.save(roleUser);
-			return ResponseEntity.ok(new MessageResponse("Roles registrados."));
+			return ResponseEntity.ok(new MessageResponse("Roles registrados, pois já estão cadastrados ."));
 		}
 		return ResponseEntity.badRequest().body(new MessageResponse("Roles não registrados !"));
 	}

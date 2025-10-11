@@ -7,8 +7,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
-//import java.util.UUID;
-//import java.util.stream.Collectors;
+import java.util.UUID;
+import java.util.stream.Collectors;
 
 import jakarta.validation.Valid;
 
@@ -18,11 +18,11 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.crypto.password.PasswordEncoder;
-//import org.springframework.security.authentication.AuthenticationManager;
-//import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-//import org.springframework.security.core.Authentication;
-//import org.springframework.security.core.context.SecurityContextHolder;
-//import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -31,27 +31,27 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-//import br.chain.models.Responsible;
+import br.chain.models.Responsible;
 import br.chain.models.ERole;
 import br.chain.models.Role;
 import br.chain.models.User;
-//import br.chain.payload.request.LoginRequest;
+import br.chain.payload.request.LoginRequest;
 import br.chain.payload.request.RoleRequest;
 import br.chain.payload.request.SignupRequest;
-//import br.chain.payload.response.JwtResponse;
+import br.chain.payload.response.JwtResponse;
 import br.chain.payload.response.MessageResponse;
 import br.chain.repository.RoleRepository;
 import br.chain.repository.UserRepository;
-//import br.chain.security.jwt.JwtUtils;
-//import br.chain.security.services.UserDetailsImpl;
 import br.chain.security.jwt.JwtUtils;
+import br.chain.security.jwt.JwtUtils;
+import br.chain.services.UserDetailsImpl;
 
 @CrossOrigin(origins = "*", maxAge = 3600)
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
-	 @Autowired
-	 AuthenticationManager authenticationManager;
+	@Autowired
+	AuthenticationManager authenticationManager;
 
 	@Autowired
 	UserRepository userRepository;
@@ -59,11 +59,11 @@ public class AuthController {
 	@Autowired
 	RoleRepository roleRepository;
 
-	 @Autowired
-	 PasswordEncoder encoder;
+	@Autowired
+	PasswordEncoder encoder;
 
-	 @Autowired
-	 JwtUtils jwtUtils;
+	@Autowired
+	JwtUtils jwtUtils;
 
 	@PreAuthorize("hasRole('USER') or hasRole('MODERATOR') or hasRole('ADMIN')")
 	@GetMapping("/usuarios")
@@ -89,25 +89,23 @@ public class AuthController {
 		return ResponseEntity.status(HttpStatus.OK).body(cliente0.get());
 	}
 
-	/*
-	 * @PostMapping("/login") public ResponseEntity<?>
-	 * authenticateUser(@Valid @RequestBody LoginRequest loginRequest) {
-	 * 
-	 * Authentication authentication = authenticationManager.authenticate( new
-	 * UsernamePasswordAuthenticationToken(loginRequest.getUsername(),
-	 * loginRequest.getPassword()));
-	 * 
-	 * SecurityContextHolder.getContext().setAuthentication(authentication); String
-	 * jwt = jwtUtils.generateJwtToken(authentication);
-	 * 
-	 * UserDetailsImpl userDetails = (UserDetailsImpl)
-	 * authentication.getPrincipal(); List<String> roles =
-	 * userDetails.getAuthorities().stream().map(item -> item.getAuthority())
-	 * .collect(Collectors.toList());
-	 * 
-	 * return ResponseEntity.ok( new JwtResponse(jwt, userDetails.getId(),
-	 * userDetails.getUsername(), userDetails.getEmail(), roles)); }
-	 */
+	@PostMapping("/login")
+	public ResponseEntity<?> authenticateUser(@Valid @RequestBody LoginRequest loginRequest) {
+
+		Authentication authentication = authenticationManager.authenticate(
+				new UsernamePasswordAuthenticationToken(loginRequest.getUsername(), loginRequest.getPassword()));
+
+		SecurityContextHolder.getContext().setAuthentication(authentication);
+		String jwt = jwtUtils.generateJwtToken(authentication);
+
+		UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
+		List<String> roles = userDetails.getAuthorities().stream().map(item -> item.getAuthority())
+				.collect(Collectors.toList());
+
+		return ResponseEntity.ok(
+				new JwtResponse(jwt, userDetails.getId(), userDetails.getUsername(), userDetails.getEmail(), roles));
+	}
+
 	@PreAuthorize("hasRole('ADMIN')")
 	@PostMapping("/register-user")
 	public ResponseEntity<?> registerUser(@Valid @RequestBody SignupRequest signUpRequest) {
@@ -158,7 +156,7 @@ public class AuthController {
 
 		return ResponseEntity.ok(new MessageResponse("User registered successfully!"));
 	}
-	
+
 	@PreAuthorize("hasRole('ADMIN')")
 	@PostMapping("/register-role")
 	public ResponseEntity<?> registerRoler() {
